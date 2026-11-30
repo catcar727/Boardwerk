@@ -68,6 +68,11 @@
       <div id="chk"></div>
       <div class="acts"><button class="btn solid" id="chkGo">Selbsttest starten</button></div></div>
     <div class="sec"><h2>System</h2><dl class="kv" id="sysKv"></dl></div>
+    <div class="sec"><h2>Befehlsprobe <span class="muted" id="prbState"></span></h2>
+      <div class="muted" style="font-size:13px;font-weight:300;line-height:1.5">Fragt das Board nach Befehlen, die die Robway-App nicht nutzt – zum Beispiel einer Lautstärke für die Ansagen. Es werden nur Abfragen mit „?“ gesendet, die nichts verändern.</div>
+      <div id="prb"></div>
+      <div class="row" style="display:flex;gap:10px;margin-top:12px"><input id="prbIn" type="search" placeholder="Eigene Abfrage, z. B. +VTXX=?" autocomplete="off" style="flex:1"><button class="btn" id="prbOne">Fragen</button></div>
+      <div class="acts"><button class="btn solid" id="prbGo">Probe starten</button><button class="btn" id="prbShare">Ergebnis teilen</button></div></div>
     <div class="sec"><h2>Mitschnitt</h2>
       <div class="stats" id="capStats"></div>
       <div class="acts">

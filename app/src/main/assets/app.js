@@ -116,7 +116,7 @@ function askPassword(again) {
 }
 function rwText(t) {
   const u = t.toUpperCase();
-  if (u.startsWith('+VER=') && u.length > 5) { rw.ver = t.slice(5); txs('+PM?'); return; }
+  if (u.startsWith('+VER=') && u.length > 5) { rw.ver = t.slice(5); if (!rw.trusted && !rw.codeOk) txs('+PM?'); return; }
   if (u.startsWith('+PM') && !rw.trusted) {
     if (u.length === 16 && u[3] === '>') { txs('+PM<' + rwHash(u.slice(4))); return; }
     if (u === '+PM=OK' || u === '+PM>OK') {
@@ -194,7 +194,7 @@ function rwRx(hex) {
   rw.lastRx = Date.now();
   const b = bytes(hex).map(x => parseInt(x, 16));
   const printable = b.length > 0 && b.every(x => x >= 32 && x < 127);
-  if (printable) rwText(String.fromCharCode(...b));
+  if (printable) { const t = String.fromCharCode(...b); probeHit(t); rwText(t); }
   else rwFrame(b);
   scheduleDash();
 }
@@ -346,6 +346,54 @@ function renderSys() {
   $('#sysKv').innerHTML = rows.map(r => `<dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd>`).join('');
 }
 
+
+/* ---------- Befehlsprobe (nur Abfragen) ---------- */
+const PROBES = ['+VTPO=?', '+VTLA=?', '+VTVO=?', '+VTVL=?', '+VTVOL=?', '+VTSV=?', '+VTLV=?', '+VTVM=?', '+VTSD=?', '+VTMU=?', '+VTSO=?', '+VTGA=?', '+VTAM=?', '+VTEN=?', '+VTON=?',
+  '+VOL=?', '+VOL?', '+VOLUME=?', '+VTVO?', '+VT?', '+VTXX=?', '+SPK=?', '+SND=?', 'AT+VOL?'];
+const KNOWN = {'+VTPO=?': 'bekannt: Einschaltton', '+VTLA=?': 'bekannt: Stimme'};
+const prb = {run: false, cur: '', i: 0, res: {}, t: 0, list: []};
+function probeHit(text) {
+  if (!prb.cur) return;
+  (prb.res[prb.cur] = prb.res[prb.cur] || []).push(text);
+  renderProbe();
+}
+function probeSend(q) {
+  prb.cur = q; prb.res[q] = prb.res[q] || [];
+  txs(q); capAdd('M', '', 'Probe ' + q);
+}
+function probeNext() {
+  if (!prb.run) return;
+  if (prb.i >= prb.list.length) { prb.run = false; prb.cur = ''; renderProbe(); const hits = probeHits(); toast(hits.length ? hits.length + ' neue Antwort' + (hits.length === 1 ? '' : 'en') + ' gefunden' : 'Keine neuen Befehle gefunden'); return; }
+  probeSend(prb.list[prb.i++]); renderProbe();
+  prb.t = setTimeout(probeNext, 900);
+}
+const probeHits = () => Object.keys(prb.res).filter(q => !KNOWN[q] && prb.res[q].length);
+function renderProbe() {
+  const qs = Object.keys(prb.res);
+  $('#prbState').textContent = prb.run ? (prb.i + ' / ' + prb.list.length) : qs.length ? (probeHits().length ? probeHits().length + ' Treffer' : 'keine Treffer') : '';
+  $('#prb').innerHTML = qs.length ? '<div style="margin-top:10px">' + qs.map(q => {
+    const r = prb.res[q], hit = r.length && !KNOWN[q];
+    return `<div class="ck ${hit ? 'ok' : ''}"><i></i><span style="font-family:ui-monospace,Menlo,monospace;font-size:13px">${esc(q)}</span><small>${r.length ? esc(r.join(' · ')) + (KNOWN[q] ? ' (' + KNOWN[q] + ')' : '') : prb.cur === q && prb.run ? '…' : 'keine Antwort'}</small></div>`;
+  }).join('') + '</div>' : '';
+  $('#prbGo').textContent = prb.run ? 'Stoppen' : 'Probe starten';
+}
+$('#prbGo').addEventListener('click', () => {
+  if (prb.run) { prb.run = false; clearTimeout(prb.t); prb.cur = ''; return renderProbe(); }
+  if (!ready()) return;
+  prb.res = {}; prb.list = PROBES.slice(); prb.i = 0; prb.run = true; renderProbe(); probeNext();
+});
+$('#prbOne').addEventListener('click', () => {
+  if (!ready() || prb.run) return;
+  const q = $('#prbIn').value.trim().toUpperCase();
+  if (!/^[A-Z0-9+_=]{2,18}\?$/.test(q)) return toast('Nur Abfragen, die mit „?“ enden');
+  probeSend(q); renderProbe(); setTimeout(() => { if (prb.cur === q) { prb.cur = ''; renderProbe(); } }, 1500);
+});
+$('#prbShare').addEventListener('click', () => {
+  const qs = Object.keys(prb.res); if (!qs.length) return toast('Erst die Probe starten');
+  const t = ['BoardWerk ' + VER + ' – Befehlsprobe', 'Board: ' + (conn.n || '–') + ' · Modell ' + (rw.model || '–') + ' · ' + (rw.devid || ''), ''].concat(qs.map(q => q + '  →  ' + (prb.res[q].length ? prb.res[q].join(' | ') : '–'))).join('\n');
+  N ? N.share('BoardWerk Befehlsprobe', t) : toast('Geht nur auf dem Handy');
+});
+
 /* ---------- Board-Ansicht ---------- */
 function setSay(t, s) { $('#sayT').textContent = t; $('#sayS').textContent = s; }
 function renderBoard(msg) {
@@ -478,7 +526,7 @@ window.onConn = s => {
   }
   if (s.s === 'disconnected') {
     const was = phase === 'ready' || phase === 'connected';
-    phase = 'idle'; rw.on = false; rw.checking = false;
+    phase = 'idle'; rw.on = false; rw.checking = false; prb.run = false; prb.cur = ''; clearTimeout(prb.t);
     if (was) capAdd('C', '', 'getrennt' + (s.x ? ' (' + s.x + ')' : ''));
     if (N) N.keepScreen(false);
     renderBoard(was ? 'Verbindung getrennt.' + (s.x ? ' ' + s.x : '') : (s.x ? 'Verbindung fehlgeschlagen: ' + s.x : ''));
@@ -598,7 +646,7 @@ function show(v) {
   $$('#nav button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
   if (v === 'board') { loadBt(); renderBoard(); }
   if (v === 'ctl') renderCtl();
-  if (v === 'diag') { renderCheck(); renderSys(); renderCap(); renderChans(); loadApps(); renderExp(); }
+  if (v === 'diag') { renderCheck(); renderSys(); renderProbe(); renderCap(); renderChans(); loadApps(); renderExp(); }
   if (v === 'set') renderSettings();
 }
 $('#nav').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (b) show(b.dataset.v); });
@@ -681,6 +729,7 @@ const INTRO = [
   {art: 'feedback', t: 'Feedback & Updates', p: 'Unten in der Leiste: Feedback mit Vorauswahl und Einstellungen. Neue Versionen findet BoardWerk bei jedem Öffnen selbst.'}
 ];
 const NEWS = [
+  {v: '1.2', art: 'scan', t: 'Befehlsprobe', p: 'Unter Diagnose fragt BoardWerk das Board nach Befehlen, die die Robway-App nicht nutzt – etwa einer Lautstärke für die Ansagen. Nur Abfragen, nichts wird verändert.'},
   {v: '1.1', art: 'ear', t: 'BoardWerk spricht Robway', p: 'Anmeldung am Board wie die Original-App, mit Passwort und Verschlüsselung.'},
   {v: '1.1', art: 'live', t: 'Live-Anzeige', p: 'Tempo, Akku, Strecke, Gesamtkilometer, Temperatur, Strom und Fahrmodus.'},
   {v: '1.1', art: 'plan', t: 'Steuerung', p: 'Höchstgeschwindigkeit, Antriebskraft und Lenkung gehen jetzt wirklich ans Board. Dazu Fahrmodi, Ansagen, Abschaltzeit, Name, Passwort und Ausschalten.'},

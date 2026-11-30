@@ -1,9 +1,6 @@
-BoardWerk 1.1 – spricht jetzt Robway
+BoardWerk 1.2 – Befehlsprobe
 
-• Anmeldung am Board wie die Original-App (Passwort, ab Werk 000000, mit Verschlüsselung)
-• Live-Anzeige: Tempo, Akku, Strecke, Gesamtkilometer, Temperatur, Strom, Fahrmodus
-• Steuerung: Höchstgeschwindigkeit, Antriebskraft und Lenkempfindlichkeit werden wirklich ans Board gesendet
-• Fahrmodi Anfänger / Mittel / Profi, Einschaltton, Ansage-Stimme, automatische Abschaltung
-• Board umbenennen, Bluetooth-Passwort ändern, Board ausschalten
-• Diagnose: Selbsttest mit 11 Prüfpunkten, Hard- und Software-Version, Mitschnitt, Rohdaten, App-Export
-• Fahrwerte nur nach Rückfrage – bitte nie ändern, während jemand auf dem Board steht
+• Neu unter Diagnose: Befehlsprobe
+• Fragt das Board nach Befehlen, die die Robway-App nicht nutzt – z. B. eine Lautstärke für die Ansagen
+• Es werden nur Abfragen mit „?“ gesendet, am Board ändert sich nichts
+• Eigene Abfragen möglich, Ergebnis lässt sich teilen
