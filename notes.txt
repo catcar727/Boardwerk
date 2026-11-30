@@ -1,0 +1,8 @@
+BoardWerk 1.0 – die erste Version
+
+• Board suchen und per Bluetooth verbinden (vermutliche Hoverboards stehen oben)
+• Alle Datenkanäle live mitlesen, geänderte Bytes leuchten gold
+• Marker setzen (gekippt, Rad gedreht …) für den Mitschnitt
+• Mitschnitt als Textdatei teilen oder speichern
+• Original-App (Robway) als Datei exportieren und teilen
+• Nur zuhören: Diese Version sendet keine Befehle ans Board

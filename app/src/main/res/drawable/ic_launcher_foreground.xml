@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <!-- Trittfläche -->
+    <path
+        android:pathData="M30,50 L78,50"
+        android:strokeColor="#FFFFFF" android:strokeWidth="5" android:strokeLineCap="round"
+        android:fillColor="#00000000" />
+    <!-- Räder -->
+    <path
+        android:pathData="M38,62 m-9,0 a9,9 0 1 0 18,0 a9,9 0 1 0 -18,0"
+        android:strokeColor="#FFFFFF" android:strokeWidth="4"
+        android:fillColor="#00000000" />
+    <path
+        android:pathData="M70,62 m-9,0 a9,9 0 1 0 18,0 a9,9 0 1 0 -18,0"
+        android:strokeColor="#FFFFFF" android:strokeWidth="4"
+        android:fillColor="#00000000" />
+    <!-- Funkpunkt -->
+    <path
+        android:pathData="M54,38 m-3.5,0 a3.5,3.5 0 1 0 7,0 a3.5,3.5 0 1 0 -7,0"
+        android:fillColor="#FFFFFF" />
+</vector>

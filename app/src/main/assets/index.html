@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<title>BoardWerk</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<!-- Start-Animation: Trittfläche zeichnet sich, Räder rollen an, Funkwellen -->
+<div id="splash">
+  <svg class="splash-logo" viewBox="0 0 120 120" aria-hidden="true">
+    <path class="r" pathLength="100" d="M26 56H94"/>
+    <circle class="r" pathLength="100" cx="38" cy="72" r="12"/>
+    <circle class="r" pathLength="100" cx="82" cy="72" r="12"/>
+    <circle class="w" cx="60" cy="36" r="9"/><circle class="w w2" cx="60" cy="36" r="9"/>
+    <circle class="d" cx="60" cy="36" r="3.6"/>
+  </svg>
+  <div class="splash-name">BoardWerk<sup class="vlabel"></sup></div>
+</div>
+
+<header id="top">
+  <div class="brand">BoardWerk<sup class="vlabel"></sup></div>
+  <button class="ring-btn off" id="btBtn" aria-label="Bluetooth"><svg viewBox="0 0 24 24"><path d="M7 7l10 10-5 4V3l5 4L7 17"/></svg></button>
+</header>
+
+<main>
+  <!-- ===== BOARD ===== -->
+  <section id="v-board" class="view active">
+    <div class="hero">
+      <svg id="bd" viewBox="0 0 120 120" aria-label="Board">
+        <g class="body">
+          <circle class="wv" cx="60" cy="34" r="10"/><circle class="wv wv2" cx="60" cy="34" r="10"/>
+          <circle class="dot" cx="60" cy="34" r="4"/>
+          <path class="deck" d="M24 58H96"/>
+          <g class="wspin" style="transform-box:fill-box;transform-origin:center"><circle class="wh" cx="38" cy="74" r="12"/><path class="sp" d="M38 66v16M30 74h16"/></g>
+          <g class="wspin" style="transform-box:fill-box;transform-origin:center"><circle class="wh" cx="82" cy="74" r="12"/><path class="sp" d="M82 66v16M74 74h16"/></g>
+        </g>
+      </svg>
+      <div><div class="say-t" id="sayT">Kein Board</div><div class="say-s" id="sayS">Schalte das Board ein und tippe auf „Board suchen“.</div></div>
+    </div>
+    <div id="bubble"></div>
+    <div class="acts" id="acts"></div>
+
+    <div id="scanBox" hidden>
+      <div class="sec"><h2>Gefundene Geräte <span class="muted" id="scanCount"></span></h2>
+        <div id="devs"></div></div>
+    </div>
+
+    <div id="liveBox" hidden>
+      <div class="sec"><h2>Verbindung <span class="muted" id="liveSince"></span></h2>
+        <dl class="kv" id="kv"></dl></div>
+      <div class="sec"><h2>Marker setzen <span class="muted">für den Mitschnitt</span></h2>
+        <div class="chips" id="markers"></div></div>
+      <div class="sec"><h2>Live-Daten <span class="muted" id="chanCount"></span></h2>
+        <div id="chans"></div></div>
+    </div>
+  </section>
+
+  <!-- ===== MITSCHNITT ===== -->
+  <section id="v-cap" class="view">
+    <div class="page-t">Mitschnitt</div>
+    <div class="stats" id="capStats"></div>
+    <div class="acts">
+      <button class="btn solid" data-cap="share">Teilen</button>
+      <button class="btn" data-cap="save">Speichern</button>
+      <button class="btn" data-cap="clear">Leeren</button>
+    </div>
+    <div class="sec"><h2>Dienste &amp; Merkmale <span class="muted" id="gattCount"></span></h2><div id="gatt"></div></div>
+    <div class="sec"><h2>Letzte Einträge</h2><div class="lines" id="capLines"></div></div>
+  </section>
+
+  <!-- ===== EXPORT ===== -->
+  <section id="v-exp" class="view">
+    <div class="page-t">Original-App</div>
+    <div class="note gold"><b>Robway-App exportieren.</b> BoardWerk kopiert die installierte App als Datei. Teile sie mit Claude: Darin steckt, welche Befehle die App ans Board schickt. Daraus entstehen die echten Einstellungen in BoardWerk.</div>
+    <div id="expSug"></div>
+    <input id="expSearch" type="search" placeholder="Andere App suchen" autocomplete="off">
+    <div id="expList"></div>
+  </section>
+
+  <!-- ===== EINSTELLUNGEN ===== -->
+  <section id="v-set" class="view">
+    <div class="page-t">Einstellungen</div>
+    <div id="settings"></div>
+  </section>
+</main>
+
+<div id="sheet" class="sheet" hidden><div class="sheet-in"><div class="sheet-h"><b id="sheetTitle"></b><button class="ring-btn small" id="sheetClose" aria-label="Schließen"><svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></svg></button></div><div id="sheetBody"></div></div></div>
+<div id="toast"></div>
+
+<div id="upd" class="sheet" hidden><div class="sheet-in">
+  <div class="sheet-h"><b id="updTitle">Update verfügbar</b><button class="ring-btn small" id="updClose" aria-label="Schließen"><svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></svg></button></div>
+  <div class="muted" id="updSub" style="font-size:12.5px"></div>
+  <div id="updNotes" class="upd-notes"></div>
+  <div class="upd-bar" id="updBar" hidden><i id="updFill"></i></div>
+  <div class="muted" id="updState" style="font-size:12.5px;margin-top:8px"></div>
+  <button class="btn solid wide" id="updGo">Jetzt installieren</button>
+  <div class="upd-relaunch" id="updRelaunch" hidden>
+    <div><b>Danach automatisch neu starten?</b><small>Dafür einmalig „Über anderen Apps einblenden“ erlauben. Sonst erscheint nach dem Update eine Meldung zum Öffnen.</small></div>
+    <button class="btn" id="relaunchAllow">Erlauben</button>
+  </div>
+</div></div>
+
+<!-- Neuigkeiten / Einführung: Vollbild beim Öffnen -->
+<div id="news" class="overlay" hidden>
+  <div class="news-in">
+    <div class="news-top"><span class="muted" id="newsKicker">Willkommen</span><button class="ring-btn small" id="newsClose" aria-label="Schließen"><svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></svg></button></div>
+    <div class="news-track" id="newsTrack"></div>
+    <div class="news-bottom"><div class="news-dots" id="newsDots"></div><button class="btn solid" id="newsNext">Weiter</button></div>
+  </div>
+</div>
+
+<!-- Feedback -->
+<div id="fb" class="sheet" hidden><div class="sheet-in">
+  <div class="sheet-h"><b>Feedback</b><button class="ring-btn small" id="fbClose" aria-label="Schließen"><svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></svg></button></div>
+  <div class="fb-l">Worum geht es?</div>
+  <div class="chips" id="fbType"></div>
+  <div class="fb-l">Welcher Bereich?</div>
+  <div class="chips" id="fbArea"></div>
+  <div class="fb-l">Wie gefällt dir BoardWerk?</div>
+  <div class="rate" id="fbRate"></div>
+  <div class="fb-l">Schnellauswahl</div>
+  <div class="chips" id="fbQuick"></div>
+  <div class="fb-l">Deine Nachricht <span class="muted">(optional)</span></div>
+  <textarea id="fbText" rows="3" placeholder="Was ist dir aufgefallen?"></textarea>
+  <label class="set fb-dev"><div class="l">Geräteinfos anhängen<small id="fbDevInfo">App-Version, Android-Version, Gerät</small></div><span class="sw"><input type="checkbox" id="fbDev" checked><span></span></span></label>
+  <button class="btn solid wide" id="fbSend">Per Messenger teilen</button>
+</div></div>
+
+<nav id="nav">
+  <button data-v="board" class="on">Board</button>
+  <button data-v="cap">Mitschnitt</button>
+  <button data-v="exp">Export</button>
+  <button data-v="fb">Feedback</button>
+  <button data-v="set">Einstellungen</button>
+</nav>
+
+<script src="app.js"></script>
+</body>
+</html>
