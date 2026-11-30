@@ -29,9 +29,9 @@ import java.util.ArrayDeque;
 import java.util.UUID;
 
 /**
- * Bluetooth-LE-Verbindung zum Board – NUR LESEND.
- * BoardWerk 1.0 schreibt keine Werte ans Board. Einzige Schreibvorgänge sind die
- * CCCD-Deskriptoren (Benachrichtigungen einschalten), die das Board selbst nicht verändern.
+ * Bluetooth-LE-Verbindung zum Board.
+ * Ab 1.1 kann BoardWerk Befehle schreiben (Robway-Protokoll, Logik in app.js).
+ * Geschrieben wird nur, was die Oberfläche ausdrücklich über write() schickt.
  */
 @SuppressLint("MissingPermission")
 public class Ble {
@@ -184,6 +184,46 @@ public class Ble {
         if (gatt != null) try { gatt.readRemoteRssi(); } catch (Exception ignored) {}
     }
 
+    /** Schreibt Hex-Daten in 20-Byte-Stücken auf ein Merkmal. */
+    @SuppressWarnings("deprecation")
+    public boolean write(String charUuid, String hex) {
+        if (gatt == null || hex == null || hex.length() < 2) return false;
+        BluetoothGattCharacteristic target = null;
+        UUID want;
+        try { want = UUID.fromString(charUuid); } catch (Exception e) { return false; }
+        for (BluetoothGattService s : gatt.getServices())
+            for (BluetoothGattCharacteristic c : s.getCharacteristics())
+                if (c.getUuid().equals(want)) target = c;
+        if (target == null) return false;
+        byte[] all = unhex(hex);
+        final BluetoothGattCharacteristic ch = target;
+        final int type = (ch.getProperties() & BluetoothGattCharacteristic.PROPERTY_WRITE) != 0
+                ? BluetoothGattCharacteristic.WRITE_TYPE_DEFAULT : BluetoothGattCharacteristic.WRITE_TYPE_NO_RESPONSE;
+        for (int i = 0; i < all.length; i += 20) {
+            final byte[] part = java.util.Arrays.copyOfRange(all, i, Math.min(all.length, i + 20));
+            enqueue(() -> {
+                if (gatt == null) { next(); return; }
+                boolean ok;
+                if (Build.VERSION.SDK_INT >= 33) {
+                    ok = gatt.writeCharacteristic(ch, part, type) == BluetoothGatt.GATT_SUCCESS;
+                } else {
+                    ch.setWriteType(type);
+                    ch.setValue(part);
+                    ok = gatt.writeCharacteristic(ch);
+                }
+                if (!ok) next();
+            });
+        }
+        return true;
+    }
+
+    static byte[] unhex(String h) {
+        int n = h.length() / 2;
+        byte[] b = new byte[n];
+        for (int i = 0; i < n; i++) b[i] = (byte) Integer.parseInt(h.substring(i * 2, i * 2 + 2), 16);
+        return b;
+    }
+
     private void state(String s, String extra) {
         try {
             JSONObject o = new JSONObject();
@@ -218,10 +258,7 @@ public class Ble {
             h.post(() -> {
                 if (ns == BluetoothProfile.STATE_CONNECTED) {
                     state("connected", "");
-                    boolean asked = false;
-                    try { asked = g.requestMtu(247); } catch (Exception ignored) {}
-                    if (!asked) g.discoverServices();
-                    else h.postDelayed(() -> { if (gatt == g && g.getServices().isEmpty()) g.discoverServices(); }, 1800);
+                    h.postDelayed(() -> { if (gatt == g) g.discoverServices(); }, 150);
                 } else if (ns == BluetoothProfile.STATE_DISCONNECTED) {
                     queue.clear();
                     busy = false;
@@ -304,6 +341,17 @@ public class Ble {
                 o.put("u", d.getCharacteristic().getUuid().toString());
                 o.put("ok", status == BluetoothGatt.GATT_SUCCESS);
                 out.emit("onSub", o.toString());
+            } catch (Exception ignored) {}
+            done();
+        }
+
+        @Override
+        public void onCharacteristicWrite(BluetoothGatt g, BluetoothGattCharacteristic c, int status) {
+            try {
+                JSONObject o = new JSONObject();
+                o.put("u", c.getUuid().toString());
+                o.put("ok", status == BluetoothGatt.GATT_SUCCESS);
+                out.emit("onTxDone", o.toString());
             } catch (Exception ignored) {}
             done();
         }

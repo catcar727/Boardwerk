@@ -288,6 +288,12 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface public void readAll() { h.post(ble::readAll); }
 
+        @JavascriptInterface public void write(String charUuid, String hex) {
+            h.post(() -> {
+                if (!ble.write(charUuid, hex)) js("window.onTxErr&&onTxErr(" + q(hex) + ")");
+            });
+        }
+
         @JavascriptInterface public void rssi() { h.post(ble::readRssi); }
 
         @JavascriptInterface public void keepScreen(boolean on) {

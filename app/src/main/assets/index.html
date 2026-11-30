@@ -48,35 +48,42 @@
     </div>
 
     <div id="liveBox" hidden>
+      <div id="dash"></div>
+      <div class="sec"><h2>Fahrmodus</h2><div class="chips" id="quickMode"></div></div>
       <div class="sec"><h2>Verbindung <span class="muted" id="liveSince"></span></h2>
         <dl class="kv" id="kv"></dl></div>
-      <div class="sec"><h2>Marker setzen <span class="muted">für den Mitschnitt</span></h2>
-        <div class="chips" id="markers"></div></div>
-      <div class="sec"><h2>Live-Daten <span class="muted" id="chanCount"></span></h2>
-        <div id="chans"></div></div>
     </div>
   </section>
 
-  <!-- ===== MITSCHNITT ===== -->
-  <section id="v-cap" class="view">
-    <div class="page-t">Mitschnitt</div>
-    <div class="stats" id="capStats"></div>
-    <div class="acts">
-      <button class="btn solid" data-cap="share">Teilen</button>
-      <button class="btn" data-cap="save">Speichern</button>
-      <button class="btn" data-cap="clear">Leeren</button>
-    </div>
-    <div class="sec"><h2>Dienste &amp; Merkmale <span class="muted" id="gattCount"></span></h2><div id="gatt"></div></div>
+  <!-- ===== STEUERUNG ===== -->
+  <section id="v-ctl" class="view">
+    <div class="page-t">Steuerung</div>
+    <div id="ctl"></div>
+  </section>
+
+  <!-- ===== DIAGNOSE ===== -->
+  <section id="v-diag" class="view">
+    <div class="page-t">Diagnose</div>
+    <div class="sec" style="margin-top:0;border-top:0"><h2>Selbsttest <span class="muted" id="chkState"></span></h2>
+      <div id="chk"></div>
+      <div class="acts"><button class="btn solid" id="chkGo">Selbsttest starten</button></div></div>
+    <div class="sec"><h2>System</h2><dl class="kv" id="sysKv"></dl></div>
+    <div class="sec"><h2>Mitschnitt</h2>
+      <div class="stats" id="capStats"></div>
+      <div class="acts">
+        <button class="btn solid" data-cap="share">Teilen</button>
+        <button class="btn" data-cap="save">Speichern</button>
+        <button class="btn" data-cap="clear">Leeren</button>
+      </div>
+      <div class="chips" id="markers" style="margin-top:14px"></div></div>
+    <div class="sec"><h2>Rohdaten <span class="muted" id="chanCount"></span></h2><div id="chans"></div></div>
     <div class="sec"><h2>Letzte Einträge</h2><div class="lines" id="capLines"></div></div>
-  </section>
-
-  <!-- ===== EXPORT ===== -->
-  <section id="v-exp" class="view">
-    <div class="page-t">Original-App</div>
-    <div class="note gold"><b>Robway-App exportieren.</b> BoardWerk kopiert die installierte App als Datei. Teile sie mit Claude: Darin steckt, welche Befehle die App ans Board schickt. Daraus entstehen die echten Einstellungen in BoardWerk.</div>
-    <div id="expSug"></div>
-    <input id="expSearch" type="search" placeholder="Andere App suchen" autocomplete="off">
-    <div id="expList"></div>
+    <div class="sec"><h2>Dienste &amp; Merkmale <span class="muted" id="gattCount"></span></h2><div id="gatt"></div></div>
+    <div class="sec" id="v-exp"><h2>Original-App exportieren</h2>
+      <div class="note">BoardWerk kopiert eine installierte App als Datei, zum Beispiel die Robway-App.</div>
+      <div id="expSug"></div>
+      <input id="expSearch" type="search" placeholder="App suchen" autocomplete="off">
+      <div id="expList"></div></div>
   </section>
 
   <!-- ===== EINSTELLUNGEN ===== -->
@@ -88,6 +95,13 @@
 
 <div id="sheet" class="sheet" hidden><div class="sheet-in"><div class="sheet-h"><b id="sheetTitle"></b><button class="ring-btn small" id="sheetClose" aria-label="Schließen"><svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></svg></button></div><div id="sheetBody"></div></div></div>
 <div id="toast"></div>
+
+<div id="ask" class="sheet" hidden><div class="sheet-in">
+  <div class="sheet-h"><b id="askTitle"></b><button class="ring-btn small" id="askClose" aria-label="Schließen"><svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></svg></button></div>
+  <div id="askBody" class="ds"></div>
+  <input id="askInput" type="search" autocomplete="off" hidden>
+  <button class="btn solid wide" id="askOk">Übernehmen</button>
+</div></div>
 
 <div id="upd" class="sheet" hidden><div class="sheet-in">
   <div class="sheet-h"><b id="updTitle">Update verfügbar</b><button class="ring-btn small" id="updClose" aria-label="Schließen"><svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></svg></button></div>
@@ -130,8 +144,8 @@
 
 <nav id="nav">
   <button data-v="board" class="on">Board</button>
-  <button data-v="cap">Mitschnitt</button>
-  <button data-v="exp">Export</button>
+  <button data-v="ctl">Steuerung</button>
+  <button data-v="diag">Diagnose</button>
   <button data-v="fb">Feedback</button>
   <button data-v="set">Einstellungen</button>
 </nav>
