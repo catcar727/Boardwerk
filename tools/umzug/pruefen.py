@@ -81,6 +81,7 @@ adb("root")
 time.sleep(4)
 adb("wait-for-device")
 sh("settings put global window_animation_scale 0")
+sh("settings put global hide_error_dialogs 1")  # Absturzmeldungen fremder Emulator-Apps nicht über unsere App legen
 print(adb("install", "-g", "alt.apk"))
 sh(f"pm grant {P} android.permission.POST_NOTIFICATIONS")
 sh(f"am start -n {P}/.MainActivity")
