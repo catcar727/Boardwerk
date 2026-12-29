@@ -93,12 +93,16 @@ sh("settings put global hide_error_dialogs 1")  # Absturzmeldungen fremder Emula
 print(adb("install", "-g", "alt.apk"))
 sh(f"pm grant {P} android.permission.POST_NOTIFICATIONS")
 sh(f"am start -n {P}/.MainActivity")
-wait("Weiter", 40)
-for _ in range(20):  # Einführung durchtippen, ein angebotenes Update schließen
-    r = find("Weiter") or find("Los geht")
-    if not r:
+for _ in range(40):  # bis der alte Hinweis steht: Einführung durchtippen, nach vorn holen, falls Emulator-Start dazwischenkam
+    if find("Adresse per E-Mail schicken"):
         break
-    tap(r[0])
+    r = find("Weiter") or find("Los geht")
+    if r:
+        tap(r[0])
+    elif P not in sh("dumpsys activity activities | grep topResumedActivity"):
+        print("App nicht vorn, neu öffnen")
+        sh(f"am start -n {P}/.MainActivity")
+        time.sleep(3)
 ok("1.3 läuft", "versionName=1.3\n" in sh(f"dumpsys package {P}") + "\n")
 sh(f"am force-stop {P}")
 sh(f"am start -n {P}/.MainActivity")
