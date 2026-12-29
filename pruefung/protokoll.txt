@@ -1,17 +1,17 @@
 Performing Streamed Install
 Success
-FEHLT: Weiter
-At a glance
-Tue, Dec 29
-Gmail
-Photos
-YouTube
-Home
-Phone
-Messages
-Chrome
-BoardWerk
-Google search
-Google app
-Voice search
-Google Lens
+Meldung: ["Pixel Launcher isn't responding"]
+OK   1.3 läuft
+OK   Vorher: Hinweis, Erinnerung und Benachrichtigung da
+Performing Streamed Install
+Success
+OK   Update behält die Signatur
+Wecker direkt nach dem Update: True
+[]
+OK   Kein Hinweis nach dem Update
+OK   Benachrichtigung ist weg
+OK   App läuft
+OK   Kein Hinweis nach den Neuigkeiten
+OK   Kein Hinweis beim zweiten Start
+OK   Empfänger ist entfernt
+BESTANDEN
