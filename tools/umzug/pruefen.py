@@ -27,7 +27,11 @@ def nodes():
 
 
 def find(t):
-    return next(((b, n) for s, b, n in nodes() if t in s and b[3] > b[1]), None)
+    ns = nodes()
+    if any("isn't responding" in s for s, _, _ in ns):  # hängende Emulator-App (Pixel Launcher), nicht unsere
+        tap(next(b for s, b, _ in ns if s == "Close app"))
+        ns = nodes()
+    return next(((b, n) for s, b, n in ns if t in s and b[3] > b[1]), None)
 
 
 def wait(t, secs=30):
@@ -70,7 +74,8 @@ def ok(t, c):
 
 
 def alarm():
-    return sh("dumpsys alarm | grep -c 'app.boardwerk.UMZUG'") not in ("0", "")
+    # nur anstehende Wecker: eigene Zeile „tag=…“; der Verlauf gelöschter Wecker steht hinter „type=…“
+    return sh(r"dumpsys alarm | grep -cE '^ *tag=\*walarm\*:app.boardwerk.UMZUG'") not in ("0", "")
 
 
 def note():
@@ -85,7 +90,7 @@ sh("settings put global hide_error_dialogs 1")  # Absturzmeldungen fremder Emula
 print(adb("install", "-g", "alt.apk"))
 sh(f"pm grant {P} android.permission.POST_NOTIFICATIONS")
 sh(f"am start -n {P}/.MainActivity")
-time.sleep(12)
+wait("Weiter", 40)
 for _ in range(20):  # Einführung durchtippen, ein angebotenes Update schließen
     r = find("Weiter") or find("Los geht")
     if not r:
