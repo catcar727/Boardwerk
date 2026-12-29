@@ -4,7 +4,18 @@ OK   1.2 läuft
 Performing Streamed Install
 Success
 OK   Update behält die Signatur
-FEHLT: BoardWerk kommt in den Play Store
-Pixel Launcher isn't responding
-Close app
-Wait
+OK   Hinweis erscheint nach dem Update
+OK   Erinnerung ist gestellt
+tag=*walarm*:app.boardwerk.UMZUG
+      type=RTC_WAKEUP origWhen=2026-12-29 18:00:00.000 window=+1h0m0s0ms repeatInterval=0 count=0 flags=0x20
+      policyWhenElapsed: requester=+12h22m15s759ms app_standby=-18s104ms device_idle=-- battery_saver=-18s104ms
+      whenElapsed=+12h22m15s759ms maxWhenElapsed=+13h22m15s759ms
+--
+          type=RTC_WAKEUP tag=*walarm*:app.boardwerk.UMZUG 
+          policyWhenElapsed: requester=+12h22m15s759ms app_standby=-18s144ms device_idle=-- battery_saver=-18s144ms
+  
+  Top Alarms:
+OK   Benachrichtigung erscheint
+OK   Zurück schließt den Hinweis
+OK   Hinweis kommt beim nächsten Start wieder
+FEHLER Erinnerung ist aus
