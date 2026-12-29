@@ -667,7 +667,6 @@ function renderSettings() {
   h += row('Geräte in der Nähe', bt.perm ? 'Erlaubt' : 'Fehlt – nötig für Suche und Verbindung', bt.perm ? '<span class="muted" style="font-size:13px">✓</span>' : '<button class="btn" data-act="perm">Erlauben</button>');
   h += row('App-Info', 'Berechtigungen im Android-Menü verwalten', '<button class="btn" data-act="appInfo">Öffnen</button>');
   h += '<div class="sec-t">Updates</div>';
-  h += '<div class="set"><div class="l">BoardWerk kommt in den Play Store<small>Schick Chris deine Google-Adresse, damit du später weiter Updates bekommst</small></div><button class="btn" data-mv="open">Ansehen</button></div>';
   h += row('Bei jedem Öffnen nach Updates suchen', 'Sieht bei GitHub nach (' + UPD_REPO + ')', sw('autoUpdate', cfg.autoUpdate));
   h += row('Jetzt nach Updates suchen', LS.get('updLast', ''), '<button class="btn" data-act="updCheck">Suchen</button>');
   h += row('Nach dem Update automatisch starten', ov ? 'Ist eingerichtet' : 'Braucht einmalig „Über anderen Apps einblenden“. Ohne: Meldung zum Öffnen.', ov ? '<span class="muted" style="font-size:13px">✓</span>' : '<button class="btn" data-act="relaunch">Einrichten</button>');
@@ -703,7 +702,7 @@ $('#settings').addEventListener('click', e => {
 function openSheet(t, html) { $('#sheetTitle').textContent = t; $('#sheetBody').innerHTML = html; $('#sheet').hidden = false; }
 $('#sheetClose').addEventListener('click', () => $('#sheet').hidden = true);
 $('#sheet').addEventListener('click', e => { if (e.target.id === 'sheet') $('#sheet').hidden = true; });
-const PRIVACY = '<div class="ds"><h4>Kurz gesagt</h4><ul><li>Kein Konto, keine Werbung, kein Tracking.</li><li>Bluetooth-Daten und Mitschnitte bleiben auf dem Handy, bis du sie selbst teilst.</li><li>Exportierte Apps werden nur kopiert, wenn du auf „Teilen“ oder „Speichern“ tippst.</li></ul><h4>Was ins Internet geht</h4><ul><li>Update-Prüfung: eine Abfrage bei GitHub (' + UPD_REPO + ').</li><li>Feedback nur, wenn du es selbst über das Teilen-Menü verschickst.</li><li>Umzug zu Google Play: Deine E-Mail-Adresse geht nur an Chris, wenn du sie selbst abschickst. Er trägt sie bei Google Play als Tester ein.</li></ul><h4>Berechtigungen</h4><ul><li>Geräte in der Nähe: Board suchen und verbinden. Der Standort wird nicht genutzt.</li><li>App-Liste: um die Robway-App zum Export zu finden.</li><li>Über anderen Apps einblenden (optional): Neustart nach Updates.</li></ul></div>';
+const PRIVACY = '<div class="ds"><h4>Kurz gesagt</h4><ul><li>Kein Konto, keine Werbung, kein Tracking.</li><li>Bluetooth-Daten und Mitschnitte bleiben auf dem Handy, bis du sie selbst teilst.</li><li>Exportierte Apps werden nur kopiert, wenn du auf „Teilen“ oder „Speichern“ tippst.</li></ul><h4>Was ins Internet geht</h4><ul><li>Update-Prüfung: eine Abfrage bei GitHub (' + UPD_REPO + ').</li><li>Feedback nur, wenn du es selbst über das Teilen-Menü verschickst.</li></ul><h4>Berechtigungen</h4><ul><li>Geräte in der Nähe: Board suchen und verbinden. Der Standort wird nicht genutzt.</li><li>App-Liste: um die Robway-App zum Export zu finden.</li><li>Über anderen Apps einblenden (optional): Neustart nach Updates.</li></ul></div>';
 
 /* ---------- Einführung & Neuigkeiten (Vollbild beim Öffnen) ---------- */
 const ART = {
