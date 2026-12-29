@@ -120,9 +120,9 @@ sh(f"am force-stop {P}")
 sh(f"am start -n {P}/.MainActivity")
 wait("Adresse per E-Mail schicken")
 ok("Hinweis kommt beim nächsten Start wieder", True)
-b = scroll_to("Adresse geschickt")[0]
-sw = next((x for s, x, n in nodes() if n.get("checkable") == "true" and x[3] > x[1]), None)
-tap(sw or [900, b[1], 1040, b[3]])
+b = scroll_to("Per WhatsApp oder anders schicken")[0]
+sh(f"input tap 965 {b[3] + 112}")  # Schalter „Adresse geschickt“ sitzt direkt darunter
+time.sleep(1.5)
 wait("erinnert dich nicht mehr")
 shot("4-geschickt")
 time.sleep(1)
