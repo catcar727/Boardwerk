@@ -1,0 +1,10 @@
+Performing Streamed Install
+Success
+OK   1.2 läuft
+Performing Streamed Install
+Success
+OK   Update behält die Signatur
+FEHLT: BoardWerk kommt in den Play Store
+Pixel Launcher isn't responding
+Close app
+Wait
