@@ -1,4 +1,3 @@
-BoardWerk 1.3
-BoardWerk kommt später in den Play Store. Im Moment ändert sich für dich nichts, Updates kommen weiter wie bisher.
-- Bitte schick Chris schon jetzt die E-Mail-Adresse, mit der du im Play Store angemeldet bist. Dann bekommst du auch später Updates.
-- Das geht nach dem Update direkt in der App. Sie erinnert dich alle zwei Tage, bis du „Adresse geschickt“ einschaltest.
+BoardWerk 1.4
+- BoardWerk bleibt bei GitHub. Updates kommen weiter wie bisher direkt in der App.
+- Der Hinweis auf den Play Store und die Erinnerung sind entfernt. Du musst Chris keine E-Mail-Adresse schicken.
