@@ -55,6 +55,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
+        Umzug.schedule(this);
         getWindow().setStatusBarColor(Color.BLACK);
         getWindow().setNavigationBarColor(Color.BLACK);
         ble = new Ble(this, (fn, json) -> js("window." + fn + "&&" + fn + "(" + json + ")"));
@@ -401,6 +402,19 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface public void openUrl(String u) { openUrlNow(u); }
+
+        @JavascriptInterface public boolean moveSent() { return Umzug.sent(MainActivity.this); }
+
+        @JavascriptInterface public void setMoveSent(boolean on) { Umzug.setSent(MainActivity.this, on); }
+
+        @JavascriptInterface public boolean mail(String to, String subject, String body) {
+            try {
+                startActivity(new Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:" + to + "?subject=" + Uri.encode(subject) + "&body=" + Uri.encode(body))));
+                return true;
+            } catch (Exception e) {
+                return false;
+            }
+        }
 
         @JavascriptInterface public void share(String title, String text) {
             Intent i = new Intent(Intent.ACTION_SEND);
