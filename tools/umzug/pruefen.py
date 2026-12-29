@@ -29,6 +29,7 @@ def nodes():
 def find(t):
     ns = nodes()
     if any("isn't responding" in s for s, _, _ in ns):  # hängende Emulator-App (Pixel Launcher), nicht unsere
+        print("Meldung:", [s for s, _, _ in ns if "isn't responding" in s])
         tap(next(b for s, b, _ in ns if s == "Close app"))
         ns = nodes()
     return next(((b, n) for s, b, n in ns if t in s and b[3] > b[1]), None)
@@ -41,6 +42,8 @@ def wait(t, secs=30):
         if r:
             return r
         time.sleep(1)
+    print(sh("logcat -d -b crash | tail -40"))
+    print(sh(f"logcat -d | grep -E 'ANR in|am_|ActivityTaskManager|{P}' | tail -60"))
     shot("fehler")
     raise SystemExit(f"FEHLT: {t}\n" + "\n".join(s for s, _, _ in nodes() if s))
 
